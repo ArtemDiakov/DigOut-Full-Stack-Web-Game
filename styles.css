@@ -1,0 +1,48 @@
+/* Custom Styles */
+body {
+  background-color: #1e1e1e;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+#gameArea {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+}
+
+#gameCanvas {
+  width: 100%;
+  height: auto;
+  background-color: #333;
+  border: 2px solid #fff;
+}
+
+#gameTips {
+  background-color: #333;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+#leaderboard {
+  background-color: #333;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+#leaderboardList {
+  list-style-type: none;
+  padding: 0;
+}
+
+#leaderboardList li {
+  margin: 5px 0;
+}
+
+@media (max-width: 768px) {
+  /* Adjust layout for smaller devices */
+  #gameCanvas {
+    height: 300px; /* Smaller canvas on mobile */
+  }
+}
