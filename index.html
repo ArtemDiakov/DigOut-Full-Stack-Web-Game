@@ -4,18 +4,90 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dig Out! Game</title>
-    <!-- Bootstrap CSS  -->
+    <!-- Bootstrap CSS -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
       integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65"
       crossorigin="anonymous"
     />
-
-    <!-- Link to my custom CSS -->
+    <!-- Link to custom CSS -->
     <link href="styles.css" rel="stylesheet" />
   </head>
-  <body class="bg-dark text-light">
+  <body class="bg-white text-dark">
+    <!-- Navbar -->
+    <nav
+      class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm"
+    >
+      <div class="container">
+        <a class="navbar-brand text-gold fw-bold" href="#">
+          <img
+            src="https://via.placeholder.com/40x40"
+            alt="Logo"
+            class="rounded me-2"
+          />
+          Dig Out!
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-4">
+      <div class="row g-4">
+        <!-- Leaderboard Section -->
+        <div class="col-12 col-lg-4 col-xl-3 order-2 order-lg-1">
+          <div class="p-3 bg-light rounded shadow-sm border border-gold">
+            <h5 class="text-gold fw-bold">Leaderboard</h5>
+            <ul id="leaderboardList" class="list-group list-group-flush">
+              <li class="list-group-item d-flex justify-content-between">
+                <span>Player 1</span><span class="text-gold">1234</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span>Player 2</span><span class="text-gold">1120</span>
+              </li>
+              <li class="list-group-item d-flex justify-content-between">
+                <span>Player 3</span><span class="text-gold">980</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Game Canvas Section -->
+        <div class="col-12 col-lg-8 col-xl-6 order-1 order-lg-2">
+          <div class="bg-light rounded shadow-sm p-3 border border-gold">
+            <h5 class="text-gold fw-bold mb-3">Game Window</h5>
+            <div
+              id="gameArea"
+              class="d-flex justify-content-center align-items-center"
+            >
+              <canvas
+                id="gameCanvas"
+                class="border border-dark bg-white rounded"
+                style="width: 100%; height: 500px"
+              ></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="col-12 col-xl-3 order-3 order-lg-3">
+          <div class="p-3 bg-light rounded shadow-sm border border-gold">
+            <h5 class="text-gold fw-bold">Game Tips</h5>
+            <ul class="list-group list-group-flush">
+              <li class="list-group-item">Use arrow keys or WASD to move</li>
+              <li class="list-group-item">
+                Swipe down, left, or right on mobile
+              </li>
+              <li class="list-group-item">Find pickaxes to dig down</li>
+              <li class="list-group-item">
+                Collect bronze, silver, and gold coins for points!
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal for User Name -->
     <div
       class="modal fade"
@@ -23,17 +95,15 @@
       tabindex="-1"
       aria-labelledby="nameModalLabel"
       aria-hidden="true"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
     >
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="nameModalLabel">Enter Your Name</h5>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
+            <h5 class="modal-title text-gold" id="nameModalLabel">
+              Enter Your Name
+            </h5>
           </div>
           <div class="modal-body">
             <input
@@ -45,7 +115,7 @@
             />
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-primary" id="startButton">
+            <button type="button" class="btn btn-success" id="startButton">
               Start Game
             </button>
           </div>
@@ -53,41 +123,7 @@
       </div>
     </div>
 
-    <div class="container-fluid">
-      <div class="row">
-        <!-- Leaderboard Section (3/12) -->
-        <div class="col-12 col-md-3">
-          <div id="leaderboard">
-            <h3>Leaderboard</h3>
-            <ul id="leaderboardList">
-              <!-- Top scores will go here -->
-            </ul>
-          </div>
-        </div>
-
-        <!-- Game Canvas Section (6/12) -->
-        <div class="col-12 col-md-6">
-          <div id="gameArea">
-            <canvas id="gameCanvas"></canvas>
-          </div>
-        </div>
-
-        <!-- Tips Section (3/12) -->
-        <div class="col-12 col-md-3">
-          <div id="gameTips">
-            <h4>Game Tips</h4>
-            <ul>
-              <li>Use arrow keys or WASD to move</li>
-              <li>Swipe down, left, or right on mobile</li>
-              <li>Find pickaxes to dig down</li>
-              <li>Collect bronze, silver, and gold coins for points!</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bootstrap JS (required Popper.js and Bootstrap Bundle) -->
+    <!-- Bootstrap JS -->
     <script
       src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"
       integrity="sha384-oBqDVmMz9ATKxIep9tiCxS/Z9fNfEXiDAYTujMAeBAsjFuCZSmKbSSUnQlmh/jp3"
@@ -98,7 +134,6 @@
       integrity="sha384-cuYeSxntonz0PPNlHhBs68uyIAVpIIOZZ5JqeqvYYIcEL727kskC66kF92t6Xl2V"
       crossorigin="anonymous"
     ></script>
-
     <!-- Link to custom JS -->
     <script src="script.js"></script>
   </body>
