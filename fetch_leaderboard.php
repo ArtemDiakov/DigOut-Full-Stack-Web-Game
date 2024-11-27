@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 $host = 'db.dcs.aber.ac.uk';
 $db = 'cs25320_24_25_ard38';
 $user = 'ard38';
-$pass = 'Atoc05flash007';  // Replace with your actual password 
+$pass = '*****';  // Replace with your actual password 
 $port = 5432;  // Default PostgreSQL port (change if needed)
 
 // Try to establish a connection
