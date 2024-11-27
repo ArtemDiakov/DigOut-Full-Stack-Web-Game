@@ -1,7 +1,6 @@
 // JavaScript for Non-Game Logic (Modal and Input Handling)
 
 document.addEventListener("DOMContentLoaded", function () {
-  // DOM Elements for Non-Game Logic
   const startButton = document.getElementById("startButton");
   const playerNameInput = document.getElementById("playerName");
   const nameModal = new bootstrap.Modal(document.getElementById("nameModal"));
@@ -21,6 +20,7 @@ document.addEventListener("DOMContentLoaded", function () {
   startButton.addEventListener("click", function () {
     const playerName = playerNameInput.value.trim();
     if (playerName) {
+      Game.preloadImages(); // Load images
       Game.playerName = playerName; // Save player name in Game object
       nameModal.hide(); // Hide modal
       Game.start(); // Start the game
@@ -40,8 +40,10 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // Resize canvas dynamically when window size changes
+let resizeTimeout;
 window.addEventListener("resize", function () {
-  Game.initCanvas();
+  clearTimeout(resizeTimeout);
+  resizeTimeout = setTimeout(() => Game.initCanvas(), 150); // Delay canvas resizing
 });
 
 // Global variables to store touch start and end positions
@@ -72,13 +74,27 @@ const Game = {
   rows: 9,
   cols: 16,
   verticalOffset: 0,
+  // Create an object to store all the images
+  blockImages: {
+    gold: new Image(),
+    emerald: new Image(),
+    ruby: new Image(),
+    rock: new Image(),
+    spikes: new Image(),
+    saw: new Image(),
+    sky: new Image(),
+    dirt: new Image(),
+    bg_dirt: new Image(),
+    pickaxeRefills: new Image(),
+    player: new Image(),
+  },
 
   ///////////////////////////////////////////////////////////////////////////
 
   start: function () {
     this.score = 0;
     this.pickaxes = 3;
-    this.playerPosition = { gridX: 0, gridY: 4 };
+    this.playerPosition = { gridX: 3, gridY: 4 };
     this.inputRegistered = false; // Reset flag for fresh game session
     this.goToState(STATES.PLAYING);
   },
@@ -107,7 +123,6 @@ const Game = {
         break;
       case STATES.PLAYING:
         this.initCanvas();
-        this.initGrid();
         this.isRunning = true;
         console.log("Game is now PLAYING");
         break;
@@ -228,7 +243,7 @@ const Game = {
 
     // Call the helper functions
     this.clearGameArea(ctx, canvas); // Clear the game area
-    this.renderGridCells(ctx, startY); // Render the grid cells (sky and dirt)
+    this.renderGridCells(ctx, startY); // Render the grid cells
     this.drawGridLines(ctx, startY); // Draw grid lines
     this.drawGameBorders(ctx, canvas); // Draw the game area border
   },
@@ -240,25 +255,25 @@ const Game = {
     ctx.clearRect(0, startY, canvas.width, canvas.height - startY);
   },
 
-  // Renders each grid cell as sky or dirt
+  // Renders each grid cell
   renderGridCells: function (ctx, startY) {
     const { width: cellWidth, height: cellHeight } = this.gridSize;
 
-    // Loop through each grid cell and fill it with sky or dirt
+    // Loop through each grid cell and render the appropriate image
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
         const pixelX = col * cellWidth;
         const pixelY = row * cellHeight + startY;
 
-        // Set the color based on whether it's 'sky' or 'dirt'
-        if (this.grid[row][col] === "sky") {
-          ctx.fillStyle = "#87CEEB"; // Sky blue
-        } else if (this.grid[row][col] === "dirt") {
-          ctx.fillStyle = "#8B4513"; // Dirt brown
-        }
-
-        // Draw the cell
-        ctx.fillRect(pixelX, pixelY, cellWidth, cellHeight);
+        // Choose the image based on block type
+        let blockType = this.grid[row][col];
+        ctx.drawImage(
+          this.blockImages[blockType],
+          pixelX,
+          pixelY,
+          cellWidth,
+          cellHeight
+        );
       }
     }
   },
@@ -323,14 +338,26 @@ const Game = {
       }
     }
 
-    // Generate a new row of dirt at the bottom
+    // Generate a new row of blocks at the bottom
     for (let col = 0; col < this.cols; col++) {
-      this.grid[this.rows - 1][col] = "dirt"; // New dirt row at the bottom
+      this.grid[this.rows - 1][col] = this.generateBlock(); // Use the new block generator
     }
-
-    this.renderGridCells(ctx, 40); // Re-render grid cells (sky and dirt)
   },
 
+  // Helper function to determine block type based on probability
+  generateBlock: function () {
+    const random = Math.random(); // Generate a random number between 0 and 1
+
+    // Adjust the probabilities for each block type (in the requested order)
+    if (random < 0.6) return "dirt"; // 60% chance for dirt
+    if (random < 0.78) return "rock"; // 18% chance for rock (0.6 + 0.18)
+    if (random < 0.88) return "spikes"; // 10% chance for spikes (0.78 + 0.1)
+    if (random < 0.95) return "saw"; // 7% chance for saw (0.88 + 0.07)
+    if (random < 0.99) return "gold"; // 4% chance for gold (0.95 + 0.04)
+    if (random < 0.99 + 0.03) return "pickaxeRefills"; // 3% chance for pickaxe refill (0.99 + 0.03)
+    if (random < 0.99 + 0.03 + 0.02) return "emerald"; // 2% chance for emerald (0.99 + 0.03 + 0.02)
+    return "ruby"; // 1% chance for ruby (everything else goes here)
+  },
   ////////////////////////////////////////////////////////////////
 
   // Draw player
@@ -344,8 +371,10 @@ const Game = {
 
     const pixelX = gridX * cellWidth;
     const pixelY = gridY * cellHeight + navbarHeight + this.verticalOffset;
-    ctx.fillStyle = "#28a745"; // Green color for the player
-    ctx.fillRect(pixelX, pixelY, cellWidth, cellHeight);
+
+    // Draw the player using the player image (instead of the green rectangle)
+    const playerImage = this.blockImages.player; // The player image you loaded
+    ctx.drawImage(playerImage, pixelX, pixelY, cellWidth, cellHeight);
   },
 
   // Move the player down
@@ -461,5 +490,32 @@ const Game = {
   displayResults: function () {
     console.log(`Game Over! Final Score: ${this.score}`);
     alert(`Game Over! Your score is ${this.score}`);
+  },
+
+  // Initialize images
+  preloadImages: function () {
+    this.blockImages.gold.src = "images/gold.png";
+    this.blockImages.emerald.src = "images/emerald.png";
+    this.blockImages.ruby.src = "images/ruby.png";
+    this.blockImages.rock.src = "images/rock.png";
+    this.blockImages.spikes.src = "images/spikes.png";
+    this.blockImages.saw.src = "images/saw.png";
+    this.blockImages.sky.src = "images/sky.png";
+    this.blockImages.dirt.src = "images/dirt.png";
+    this.blockImages.pickaxeRefills.src = "images/pickaxeRefills.png";
+    this.blockImages.player.src = "images/player.png";
+
+    let imagesLoaded = 0;
+    const totalImages = Object.keys(this.blockImages).length;
+
+    for (let key in this.blockImages) {
+      this.blockImages[key].onload = () => {
+        imagesLoaded++;
+        if (imagesLoaded === totalImages) {
+          console.log("All images are loaded!");
+          this.start(); // Start the game once all images are loaded
+        }
+      };
+    }
   },
 };
