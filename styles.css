@@ -3,6 +3,12 @@ body {
   background: linear-gradient(to bottom, #ffffff, #f0f0f5);
 }
 
+.navbar-image {
+  max-width: auto; /* Maximum width */
+  max-height: 70px; /* Maximum height */
+  object-fit: contain; /* Ensures the image fits within the box proportionately */
+}
+
 .list-group-item:hover {
   background-color: #fff3cd;
   cursor: pointer;
