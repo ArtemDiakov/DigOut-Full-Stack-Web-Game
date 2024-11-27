@@ -1,22 +1,54 @@
 <?php
-// fetch_leaderboard.php
 header('Content-Type: application/json');
 
-// Database connection
-$host = 'localhost';
-$db = 'your_database_name';
-$user = 'your_database_user';
-$pass = 'your_database_password';
+// Database connection details
+$host = 'db.dcs.aber.ac.uk';
+$db = 'cs25320_24_25_ard38';
+$user = 'ard38';
+$pass = 'Atoc05flash007';  // Replace with your actual password 
+$port = 5432;  // Default PostgreSQL port (change if needed)
 
-try {
-    $pdo = new PDO("pgsql:host=$host;dbname=$db", $user, $pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+// Try to establish a connection
+$conn = pg_connect("host=$host port=$port dbname=$db user=$user password=$pass");
+
+if (!$conn) {
+    // Return JSON response with error message if connection fails
+    echo json_encode([
+        'success' => false,
+        'message' => 'Error: Unable to connect to the database.'
     ]);
-} catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database connection failed: ' . $e->getMessage()]);
-    exit;
+    exit; // Stop further execution
 }
 
-// Fetch leaderboard
-$stmt = $pdo->query('SELECT username, score FROM leaderboard ORDER BY score DESC LIMIT 10');
-echo json_encode($stmt->fetchAll(PDO::FETCH_ASSOC));
+// Query to fetch leaderboard data
+$query = "SELECT username, score FROM leaderboard ORDER BY score DESC LIMIT 10";
+$res = pg_query($conn, $query);
+
+if (!$res) {
+    // Capture and log the error message from PostgreSQL
+    $error = pg_last_error($conn);
+    echo json_encode([
+        'success' => false,
+        'message' => "Error: Unable to fetch leaderboard data. PostgreSQL error: $error"
+    ]);
+    exit; // Stop further execution
+}
+
+// If the query is successful, fetch the leaderboard data
+$leaderboard = [];
+while ($a = pg_fetch_array($res)) {
+    $leaderboard[] = [
+        'username' => $a["username"],
+        'score' => $a["score"]
+    ];
+}
+
+// Return the leaderboard data as a JSON response
+echo json_encode([
+    'success' => true,
+    'data' => $leaderboard
+]);
+
+// Close the connection
+pg_close($conn);
+?>

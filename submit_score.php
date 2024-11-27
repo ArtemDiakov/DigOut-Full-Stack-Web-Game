@@ -3,10 +3,10 @@
 header('Content-Type: application/json');
 
 // Database connection
-$host = 'localhost';
-$db = 'your_database_name';
-$user = 'your_database_user';
-$pass = 'your_database_password';
+$host = 'db.dcs.aber.ac.uk';
+$db = 'cs25320_24_25_ard38';
+$user = 'ard38';
+$pass = 'Atoc05flash007';
 
 try {
     $pdo = new PDO("pgsql:host=$host;dbname=$db", $user, $pass, [

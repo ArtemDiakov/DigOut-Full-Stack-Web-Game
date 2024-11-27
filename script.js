@@ -45,7 +45,6 @@ window.addEventListener("resize", function () {
   clearTimeout(resizeTimeout);
   resizeTimeout = setTimeout(() => Game.initCanvas(), 150); // Delay canvas resizing
 });
-
 // JavaScript: Submit score to the server
 function submitScore(username, score) {
   fetch("submit_score.php", {
@@ -59,35 +58,55 @@ function submitScore(username, score) {
     .then((data) => {
       if (data.success) {
         console.log("Score submitted successfully");
-        fetchLeaderboard();
+        fetchLeaderboard(); // Fetch the updated leaderboard after submitting the score
       } else {
         console.error("Error submitting score:", data.message);
       }
     })
     .catch((error) => {
-      console.error("Error:", error);
+      console.error("Error submitting score:", error);
     });
 }
 
-// Fetch leaderboard and update UI
 function fetchLeaderboard() {
-  fetch("fetch_leaderboard.php")
-    .then((response) => response.json())
-    .then((data) => {
-      const leaderboardList = document.getElementById("leaderboardList");
-      leaderboardList.innerHTML = ""; // Clear existing list
+  fetch('fetch_leaderboard.php')
+      .then(response => {
+          // Check if the response is OK
+          if (!response.ok) {
+              throw new Error('Network response was not ok');
+          }
+          return response.json(); // Parse the response as JSON
+      })
+      .then(data => {
+          console.log("Server response (parsed):", data);  // Log the parsed response
 
-      data.forEach((entry) => {
-        const listItem = document.createElement("li");
-        listItem.className = "list-group-item d-flex justify-content-between";
-        listItem.innerHTML = `<span>${entry.username}</span><span class="text-gold">${entry.score}</span>`;
-        leaderboardList.appendChild(listItem);
+          if (data.success) {
+              const leaderboardList = document.getElementById('leaderboardList');
+              leaderboardList.innerHTML = ''; // Clear the existing list
+
+              // Loop through the fetched leaderboard data and populate the list
+              data.data.forEach(entry => { // 'data' is the key containing leaderboard entries
+                  const listItem = document.createElement('li');
+                  listItem.className = 'list-group-item d-flex justify-content-between';
+                  listItem.innerHTML = `<span>${entry.username}</span><span class="text-gold">${entry.score}</span>`;
+                  leaderboardList.appendChild(listItem);
+              });
+          } else {
+              console.error('Error fetching leaderboard:', data.message);
+          }
+      })
+      .catch(error => {
+          console.error('Error fetching leaderboard:', error);
       });
-    })
-    .catch((error) => {
-      console.error("Error fetching leaderboard:", error);
-    });
 }
+
+
+// Initial call to fetch the leaderboard
+fetchLeaderboard();
+
+
+
+
 
 // Global variables to store touch start and end positions
 let touchStartX = 0;
