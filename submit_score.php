@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 $host = 'db.dcs.aber.ac.uk';
 $db = 'cs25320_24_25_ard38';
 $user = 'ard38';
-$pass = 'Atoc05flash007';
+$pass = '******';
 
 try {
     $pdo = new PDO("pgsql:host=$host;dbname=$db", $user, $pass, [
