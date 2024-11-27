@@ -66,7 +66,7 @@ const STATES = {
 const Game = {
   playerName: null,
   score: 0,
-  pickaxes: 3,
+  pickaxes: 100,
   playerPosition: { gridX: 0, gridY: 0 },
   isRunning: false,
   currentState: STATES.START,
@@ -93,7 +93,7 @@ const Game = {
 
   start: function () {
     this.score = 0;
-    this.pickaxes = 3;
+    this.pickaxes = 100;
     this.playerPosition = { gridX: 3, gridY: 4 };
     this.inputRegistered = false; // Reset flag for fresh game session
     this.goToState(STATES.PLAYING);
@@ -153,9 +153,9 @@ const Game = {
   updateModel: function () {
     switch (this.currentState) {
       case STATES.PLAYING:
-        this.checkCollisions();
-        this.updateScore();
-        this.updatePickaxes();
+        //this.checkCollisions();
+        //this.updateScore();
+        //this.updatePickaxes();
         break;
       default:
         break;
@@ -358,6 +358,7 @@ const Game = {
     if (random < 0.99 + 0.03 + 0.02) return "emerald"; // 2% chance for emerald (0.99 + 0.03 + 0.02)
     return "ruby"; // 1% chance for ruby (everything else goes here)
   },
+
   ////////////////////////////////////////////////////////////////
 
   // Draw player
@@ -384,28 +385,49 @@ const Game = {
     const { width: cellWidth, height: cellHeight } = this.gridSize;
     const navbarHeight = 40;
 
-    // Erase the player at the current position
-    const oldPixelX = this.playerPosition.gridX * cellWidth;
-    const oldPixelY = this.playerPosition.gridY * cellHeight + navbarHeight;
-    ctx.clearRect(oldPixelX, oldPixelY, cellWidth, cellHeight);
-
     // Calculate new position
     const newX = this.playerPosition.gridX + dx;
     const newY = this.playerPosition.gridY + dy;
 
     // Prevent moving out of bounds
     if (newX >= 0 && newX < this.cols && newY >= 0 && newY < this.rows) {
+      // Check if the new position is valid (not a "rock" or other non-passable block)
+      const currentBlock = this.grid[newY][newX];
+      if (currentBlock === "rock") {
+        console.log("Cannot move into a rock!");
+        return; // Prevent the move
+      }
+
+      // Erase the player at the current position
+      const oldPixelX = this.playerPosition.gridX * cellWidth;
+      const oldPixelY = this.playerPosition.gridY * cellHeight + navbarHeight;
+      ctx.clearRect(oldPixelX, oldPixelY, cellWidth, cellHeight);
+
+      // Update player's position
       this.playerPosition.gridX = newX;
       this.playerPosition.gridY = newY;
 
-      // If the player moves down, update the grid
-      if (dy === 1) {
-        this.updateGrid(); // Update the grid when player moves down
-      }
-
-      // Draw the player at the new position
-      this.drawPlayer(ctx, newX, newY);
+      // Check for collisions at the new position
+      this.checkCollisions();
     }
+  },
+
+  moveDown: function () {
+    const { gridX, gridY } = this.playerPosition; // Current player position
+    const cellBelow = { gridX, gridY: gridY + 1 }; // Target position is the cell directly below
+
+    // Check for collisions in the cell below the player
+    const currentBlock = this.grid[cellBelow.gridY][cellBelow.gridX];
+
+    if (currentBlock === "rock") {
+      // If it's a rock, prevent movement
+      console.log("Cannot move down - obstacle (rock) detected!");
+      return;
+    }
+
+    // Otherwise, the player can move down (if not blocked by rock or trap)
+    this.updateGrid(); // Move the grid up and the player down
+    this.checkCollisions();
   },
 
   ///////////////////////////////////////////////////////////////////////////
@@ -422,7 +444,7 @@ const Game = {
           Game.movePlayer(1, 0); // Move right on the grid
           break;
         case "ArrowDown":
-          Game.updateGrid(); // Update grid (move rows up) without moving player down
+          Game.moveDown(); // Update grid (move rows up) without moving player down
           break;
         default:
           break;
@@ -461,7 +483,7 @@ const Game = {
     } else {
       // Vertical swipe
       if (deltaY > swipeThreshold) {
-        Game.movePlayer(); // Swipe down
+        Game.updateGrid(); // Swipe down
       }
     }
   },
@@ -470,20 +492,61 @@ const Game = {
 
   // Check Collisions (e.g., with gems, traps, etc.)
   checkCollisions: function () {
-    // Placeholder logic for collisions (can be expanded)
-    // If player steps on a trap or collects a gem, handle it here.
+    const { gridX, gridY } = this.playerPosition;
+    const currentBlock = this.grid[gridY][gridX]; // Get the block type at player's position
+
+    switch (currentBlock) {
+      case "dirt":
+        if (this.pickaxes > 0) {
+          this.grid[gridY][gridX] = "bg_dirt"; // Replace dirt with background dirt
+          this.updatePickaxes(-1); // Use one pickaxe
+        } else {
+          this.goToState(STATES.END);
+        }
+        break;
+
+      case "gold":
+        this.updateScore(100); // Add 100 points for gold
+        this.grid[gridY][gridX] = "bg_dirt"; // Replace gold with background dirt
+        break;
+
+      case "emerald":
+        this.updateScore(200); // Add 200 points for emerald
+        this.grid[gridY][gridX] = "bg_dirt"; // Replace emerald with background dirt
+        break;
+
+      case "ruby":
+        this.updateScore(500); // Add 500 points for ruby
+        this.grid[gridY][gridX] = "bg_dirt"; // Replace ruby with background dirt
+        break;
+
+      case "pickaxeRefills":
+        this.updatePickaxes(15); // Refill pickaxes
+        this.grid[gridY][gridX] = "bg_dirt"; // Replace pickaxe refill with background dirt
+        break;
+
+      case "saw":
+      case "spikes":
+        console.log("Player hit a trap!");
+        this.goToState(STATES.END); // End the game if a trap is hit
+        break;
+
+      default:
+        break;
+    }
   },
 
   // Update Score
-  updateScore: function () {
-    // Placeholder logic for updating score
-    // For example, increase score if player collects gems.
+  updateScore: function (points) {
+    this.score += points; // Add points to the score
+    console.log(`Score updated! Current Score: ${this.score}`);
   },
 
   // Update Pickaxes
-  updatePickaxes: function () {
-    // Placeholder logic for updating pickaxes
-    // Decrease pickaxes if player digs or encounters obstacles.
+  updatePickaxes: function (amount) {
+    this.pickaxes += amount; // Adjust pickaxe count
+    if (this.pickaxes < 0) this.pickaxes = 0; // Prevent negative pickaxes
+    console.log(`Pickaxes updated! Current Pickaxes: ${this.pickaxes}`);
   },
 
   // Display Results on Game Over
@@ -502,6 +565,7 @@ const Game = {
     this.blockImages.saw.src = "images/saw.png";
     this.blockImages.sky.src = "images/sky.png";
     this.blockImages.dirt.src = "images/dirt.png";
+    this.blockImages.bg_dirt.src = "images/bg_dirt.png";
     this.blockImages.pickaxeRefills.src = "images/pickaxeRefills.png";
     this.blockImages.player.src = "images/player.png";
 
@@ -513,7 +577,6 @@ const Game = {
         imagesLoaded++;
         if (imagesLoaded === totalImages) {
           console.log("All images are loaded!");
-          this.start(); // Start the game once all images are loaded
         }
       };
     }
