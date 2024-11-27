@@ -46,6 +46,49 @@ window.addEventListener("resize", function () {
   resizeTimeout = setTimeout(() => Game.initCanvas(), 150); // Delay canvas resizing
 });
 
+// JavaScript: Submit score to the server
+function submitScore(username, score) {
+  fetch("submit_score.php", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ username, score }),
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        console.log("Score submitted successfully");
+        fetchLeaderboard();
+      } else {
+        console.error("Error submitting score:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error:", error);
+    });
+}
+
+// Fetch leaderboard and update UI
+function fetchLeaderboard() {
+  fetch("fetch_leaderboard.php")
+    .then((response) => response.json())
+    .then((data) => {
+      const leaderboardList = document.getElementById("leaderboardList");
+      leaderboardList.innerHTML = ""; // Clear existing list
+
+      data.forEach((entry) => {
+        const listItem = document.createElement("li");
+        listItem.className = "list-group-item d-flex justify-content-between";
+        listItem.innerHTML = `<span>${entry.username}</span><span class="text-gold">${entry.score}</span>`;
+        leaderboardList.appendChild(listItem);
+      });
+    })
+    .catch((error) => {
+      console.error("Error fetching leaderboard:", error);
+    });
+}
+
 // Global variables to store touch start and end positions
 let touchStartX = 0;
 let touchStartY = 0;
@@ -553,6 +596,13 @@ const Game = {
   displayResults: function () {
     console.log(`Game Over! Final Score: ${this.score}`);
     alert(`Game Over! Your score is ${this.score}`);
+
+    const username = document.getElementById("playerName").value.trim();
+    if (username) {
+      submitScore(username, this.score);
+    } else {
+      alert("Username is required to submit the score.");
+    }
   },
 
   // Initialize images
