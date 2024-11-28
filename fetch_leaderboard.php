@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 $host = 'db.dcs.aber.ac.uk';
 $db = 'cs27020_24_25_ard38';
 $user = 'ard38';
-$pass = '********';  // Replace with your actual password 
+$pass = 'Atoc05flash007';  // Replace with your actual password 
 $port = 5432;
 
 // Establish a connection
