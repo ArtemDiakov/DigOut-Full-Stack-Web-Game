@@ -1,4 +1,4 @@
-// JavaScript for Non-Game Logic (Modal and Input Handling)
+// JavaScript for Non-Game Logic
 
 document.addEventListener("DOMContentLoaded", function () {
   const startButton = document.getElementById("startButton");
@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (window.innerWidth >= 1024) {
     // Ensure focus happens after modal is shown
     nameModal._element.addEventListener("shown.bs.modal", function () {
-      playerNameInput.focus(); // Autofocus on desktop/laptop after modal is fully shown
+      playerNameInput.focus();
     });
   }
 
@@ -45,7 +45,8 @@ window.addEventListener("resize", function () {
   clearTimeout(resizeTimeout);
   resizeTimeout = setTimeout(() => Game.initCanvas(), 150); // Delay canvas resizing
 });
-// JavaScript: Submit score to the server
+
+// Submit score to the server
 function submitScore(username, score) {
   fetch("submit_score.php", {
     method: "POST",
@@ -68,45 +69,46 @@ function submitScore(username, score) {
     });
 }
 
+// Fetch name and score from the server
 function fetchLeaderboard() {
-  fetch('fetch_leaderboard.php')
-      .then(response => {
-          // Check if the response is OK
-          if (!response.ok) {
-              throw new Error('Network response was not ok');
-          }
-          return response.json(); // Parse the response as JSON
-      })
-      .then(data => {
-          console.log("Server response (parsed):", data);  // Log the parsed response
+  fetch("fetch_leaderboard.php", {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  })
+    .then((response) => {
+      // Check if the response is OK
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
 
-          if (data.success) {
-              const leaderboardList = document.getElementById('leaderboardList');
-              leaderboardList.innerHTML = ''; // Clear the existing list
+      return response.json(); // Parse the response as JSON
+    })
+    .then((data) => {
+      console.log("Server response (parsed):", data); // Log the parsed response
 
-              // Loop through the fetched leaderboard data and populate the list
-              data.data.forEach(entry => { // 'data' is the key containing leaderboard entries
-                  const listItem = document.createElement('li');
-                  listItem.className = 'list-group-item d-flex justify-content-between';
-                  listItem.innerHTML = `<span>${entry.username}</span><span class="text-gold">${entry.score}</span>`;
-                  leaderboardList.appendChild(listItem);
-              });
-          } else {
-              console.error('Error fetching leaderboard:', data.message);
-          }
-      })
-      .catch(error => {
-          console.error('Error fetching leaderboard:', error);
-      });
+      if (data.success) {
+        const leaderboardList = document.getElementById("leaderboardList");
+        leaderboardList.innerHTML = ""; // Clear the existing list
+
+        // Loop through the fetched leaderboard data and populate the list
+        data.data.forEach((entry) => {
+          // 'data' is the key containing leaderboard entries
+          const listItem = document.createElement("li");
+          listItem.className = "list-group-item d-flex justify-content-between";
+          listItem.innerHTML = `<span>${entry.username}</span><span class="text-gold">${entry.score}</span>`;
+          leaderboardList.appendChild(listItem);
+        });
+      } else {
+        console.error("Error fetching leaderboard:", data.message);
+      }
+    })
+    .catch((error) => {
+      console.error("Error fetching leaderboard:", error);
+    });
 }
-
 
 // Initial call to fetch the leaderboard
 fetchLeaderboard();
-
-
-
-
 
 // Global variables to store touch start and end positions
 let touchStartX = 0;
@@ -128,7 +130,8 @@ const STATES = {
 const Game = {
   playerName: null,
   score: 0,
-  pickaxes: 100,
+  causeOfDeath: "Unknown",
+  pickaxes: 0,
   playerPosition: { gridX: 0, gridY: 0 },
   isRunning: false,
   currentState: STATES.START,
@@ -136,7 +139,7 @@ const Game = {
   rows: 9,
   cols: 16,
   verticalOffset: 0,
-  // Create an object to store all the images
+  // Object to store all the images
   blockImages: {
     gold: new Image(),
     emerald: new Image(),
@@ -155,7 +158,7 @@ const Game = {
 
   start: function () {
     this.score = 0;
-    this.pickaxes = 100;
+    this.pickaxes = 15;
     this.playerPosition = { gridX: 3, gridY: 4 };
     this.inputRegistered = false; // Reset flag for fresh game session
     this.goToState(STATES.PLAYING);
@@ -164,7 +167,6 @@ const Game = {
   // Game Loop (called repeatedly)
   gameLoop: function () {
     this.handleInput(); // Handle all user input
-    this.updateModel(); // Update the game state (movement, score, pickaxes)
     this.render(); // Draw everything on the canvas
 
     // Continue the loop
@@ -185,6 +187,7 @@ const Game = {
         break;
       case STATES.PLAYING:
         this.initCanvas();
+        this.initGrid();
         this.isRunning = true;
         console.log("Game is now PLAYING");
         break;
@@ -211,19 +214,6 @@ const Game = {
     }
   },
 
-  // Update Model (Game logic)
-  updateModel: function () {
-    switch (this.currentState) {
-      case STATES.PLAYING:
-        //this.checkCollisions();
-        //this.updateScore();
-        //this.updatePickaxes();
-        break;
-      default:
-        break;
-    }
-  },
-
   // Render (Draw the game state to the canvas)
   render: function () {
     const canvas = document.getElementById("gameCanvas");
@@ -236,12 +226,11 @@ const Game = {
       case STATES.START:
         break;
       case STATES.PLAYING:
-        this.drawStaticElements(ctx, canvas); // Draw everything (grid + player + navbar)
+        this.drawStaticElements(ctx, canvas); // Draw grid, broders and cells
         this.drawNavbar(ctx, canvas); // Keep navbar up to date
         this.drawPlayer(ctx); // Draw the player in the current position
         break;
       case STATES.END:
-        // Draw the end screen (e.g., final score)
         break;
       default:
         break;
@@ -266,16 +255,9 @@ const Game = {
     // Calculate grid cell dimensions dynamically
     this.gridSize.width = gameCanvas.width / this.cols;
     this.gridSize.height = (gameCanvas.height - 40) / this.rows; // Leave space for navbar
-
-    // Initialize the grid (call only once)
-    this.initGrid();
-
-    // Draw static elements like grid lines and navbar (do this only once)
-    this.drawStaticElements(ctx, gameCanvas);
-    this.drawNavbar(ctx, gameCanvas);
   },
 
-  // Initialize grid with sky and dirt
+  // Initialize grid
   initGrid: function () {
     // Create a 2D array to represent the grid (16 columns by 9 rows)
     this.grid = Array.from({ length: this.rows }, () =>
@@ -299,7 +281,7 @@ const Game = {
 
   ////////////////////////////////////////////////////////////////////////
 
-  // Main function to draw static elements (grid, lines, and borders)
+  // Main function to draw static elements (grid, cells, and borders)
   drawStaticElements: function (ctx, canvas) {
     const startY = 40; // Leave space for navbar
 
@@ -310,7 +292,7 @@ const Game = {
     this.drawGameBorders(ctx, canvas); // Draw the game area border
   },
 
-  // Clears the game area where the grid will be rendered (keeping the navbar intact)
+  // Clears the game area where the grid will be rendered (does not affect navbar)
   clearGameArea: function (ctx, canvas) {
     const { height: cellHeight } = this.gridSize;
     const startY = 40; // Space for navbar
@@ -344,7 +326,7 @@ const Game = {
   drawGridLines: function (ctx, startY) {
     const { width: cellWidth, height: cellHeight } = this.gridSize;
 
-    ctx.strokeStyle = "#ccc"; // Light gray for grid lines
+    ctx.strokeStyle = "#ccc";
     ctx.lineWidth = 0.5;
 
     // Draw horizontal grid lines
@@ -371,7 +353,7 @@ const Game = {
     const { width: cellWidth, height: cellHeight } = this.gridSize;
     const startY = 40; // Space for navbar
 
-    ctx.strokeStyle = "#000"; // Black border color
+    ctx.strokeStyle = "#000";
     ctx.lineWidth = 2;
     ctx.strokeRect(0, startY, canvas.width, canvas.height - startY); // Draw the outer border
   },
@@ -396,13 +378,13 @@ const Game = {
     // Shift all rows up by one row
     for (let row = 0; row < this.rows - 1; row++) {
       for (let col = 0; col < this.cols; col++) {
-        this.grid[row][col] = this.grid[row + 1][col]; // Shift rows up
+        this.grid[row][col] = this.grid[row + 1][col];
       }
     }
 
     // Generate a new row of blocks at the bottom
     for (let col = 0; col < this.cols; col++) {
-      this.grid[this.rows - 1][col] = this.generateBlock(); // Use the new block generator
+      this.grid[this.rows - 1][col] = this.generateBlock();
     }
   },
 
@@ -411,14 +393,14 @@ const Game = {
     const random = Math.random(); // Generate a random number between 0 and 1
 
     // Adjust the probabilities for each block type (in the requested order)
-    if (random < 0.6) return "dirt"; // 60% chance for dirt
-    if (random < 0.78) return "rock"; // 18% chance for rock (0.6 + 0.18)
-    if (random < 0.88) return "spikes"; // 10% chance for spikes (0.78 + 0.1)
-    if (random < 0.95) return "saw"; // 7% chance for saw (0.88 + 0.07)
-    if (random < 0.99) return "gold"; // 4% chance for gold (0.95 + 0.04)
-    if (random < 0.99 + 0.03) return "pickaxeRefills"; // 3% chance for pickaxe refill (0.99 + 0.03)
-    if (random < 0.99 + 0.03 + 0.02) return "emerald"; // 2% chance for emerald (0.99 + 0.03 + 0.02)
-    return "ruby"; // 1% chance for ruby (everything else goes here)
+    if (random < 0.65) return "dirt"; // 65% chance for dirt
+    if (random < 0.75) return "rock"; // 10% chance for rock
+    if (random < 0.82) return "gold"; // 7% chance for gold
+    if (random < 0.88) return "spikes"; // 6% chance for spikes
+    if (random < 0.93) return "saw"; // 5% chance for pickaxe refills
+    if (random < 0.97) return "pickaxeRefills"; // 4% chance for saw
+    if (random < 0.99) return "emerald"; // 2% chance for emerald
+    return "ruby"; // 1% chance for ruby
   },
 
   ////////////////////////////////////////////////////////////////
@@ -435,12 +417,12 @@ const Game = {
     const pixelX = gridX * cellWidth;
     const pixelY = gridY * cellHeight + navbarHeight + this.verticalOffset;
 
-    // Draw the player using the player image (instead of the green rectangle)
-    const playerImage = this.blockImages.player; // The player image you loaded
+    // Draw the player using the player image
+    const playerImage = this.blockImages.player;
     ctx.drawImage(playerImage, pixelX, pixelY, cellWidth, cellHeight);
   },
 
-  // Move the player down
+  // Move the player left and right
   movePlayer: function (dx, dy) {
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -453,7 +435,7 @@ const Game = {
 
     // Prevent moving out of bounds
     if (newX >= 0 && newX < this.cols && newY >= 0 && newY < this.rows) {
-      // Check if the new position is valid (not a "rock" or other non-passable block)
+      // Check if the new position is valid (not a "rock")
       const currentBlock = this.grid[newY][newX];
       if (currentBlock === "rock") {
         console.log("Cannot move into a rock!");
@@ -474,6 +456,7 @@ const Game = {
     }
   },
 
+  // Move player down
   moveDown: function () {
     const { gridX, gridY } = this.playerPosition; // Current player position
     const cellBelow = { gridX, gridY: gridY + 1 }; // Target position is the cell directly below
@@ -481,14 +464,14 @@ const Game = {
     // Check for collisions in the cell below the player
     const currentBlock = this.grid[cellBelow.gridY][cellBelow.gridX];
 
+    // If it's a rock, prevent movement
     if (currentBlock === "rock") {
-      // If it's a rock, prevent movement
-      console.log("Cannot move down - obstacle (rock) detected!");
+      console.log("Cannot move into a rock!");
       return;
     }
 
-    // Otherwise, the player can move down (if not blocked by rock or trap)
-    this.updateGrid(); // Move the grid up and the player down
+    // Otherwise, the player can move down
+    this.updateGrid(); // Move the grid up
     this.checkCollisions();
   },
 
@@ -500,13 +483,23 @@ const Game = {
       // Keyboard inputs
       switch (e.key) {
         case "ArrowLeft":
+        case "a":
+        case "A":
           Game.movePlayer(-1, 0); // Move left on the grid
           break;
         case "ArrowRight":
+        case "d":
+        case "D":
           Game.movePlayer(1, 0); // Move right on the grid
           break;
         case "ArrowDown":
+        case "s":
+        case "S":
           Game.moveDown(); // Update grid (move rows up) without moving player down
+          break;
+        case "w":
+        case "W":
+          Game.jump(); // Example action for W (jump or any upward action, if applicable)
           break;
         default:
           break;
@@ -545,24 +538,26 @@ const Game = {
     } else {
       // Vertical swipe
       if (deltaY > swipeThreshold) {
-        Game.updateGrid(); // Swipe down
+        Game.moveDown(); // Swipe down
       }
     }
   },
 
   ///////////////////////////////////////////////////////////////////////////
 
-  // Check Collisions (e.g., with gems, traps, etc.)
+  // Check Collisions
   checkCollisions: function () {
     const { gridX, gridY } = this.playerPosition;
     const currentBlock = this.grid[gridY][gridX]; // Get the block type at player's position
 
     switch (currentBlock) {
       case "dirt":
-        if (this.pickaxes > 0) {
+        if (this.pickaxes > 1) {
           this.grid[gridY][gridX] = "bg_dirt"; // Replace dirt with background dirt
           this.updatePickaxes(-1); // Use one pickaxe
         } else {
+          console.log("Player ran out of picakxes!");
+          this.causeOfDeath = "You ran out of picakxes!";
           this.goToState(STATES.END);
         }
         break;
@@ -583,13 +578,14 @@ const Game = {
         break;
 
       case "pickaxeRefills":
-        this.updatePickaxes(15); // Refill pickaxes
+        this.updatePickaxes(5); // Refill pickaxes
         this.grid[gridY][gridX] = "bg_dirt"; // Replace pickaxe refill with background dirt
         break;
 
       case "saw":
       case "spikes":
         console.log("Player hit a trap!");
+        this.causeOfDeath = "You hit a trap!";
         this.goToState(STATES.END); // End the game if a trap is hit
         break;
 
@@ -608,20 +604,36 @@ const Game = {
   updatePickaxes: function (amount) {
     this.pickaxes += amount; // Adjust pickaxe count
     if (this.pickaxes < 0) this.pickaxes = 0; // Prevent negative pickaxes
-    console.log(`Pickaxes updated! Current Pickaxes: ${this.pickaxes}`);
   },
 
   // Display Results on Game Over
   displayResults: function () {
-    console.log(`Game Over! Final Score: ${this.score}`);
-    alert(`Game Over! Your score is ${this.score}`);
+    // Set the score and cause of death in the modal
+    document.getElementById("finalScore").textContent = this.score;
+    document.getElementById("causeOfDeath").textContent = this.causeOfDeath;
 
+    // Show the modal
+    const gameOverModal = new bootstrap.Modal(
+      document.getElementById("gameOverModal")
+    );
+    gameOverModal.show();
+
+    // Handle username submission logic
     const username = document.getElementById("playerName").value.trim();
     if (username) {
       submitScore(username, this.score);
     } else {
-      alert("Username is required to submit the score.");
+      alert(
+        "Your username couldn't be found! Please reload the page and try again!"
+      );
     }
+
+    // Add event listener for the restart button to reload the page
+    document
+      .getElementById("restartButton")
+      .addEventListener("click", function () {
+        location.reload(); // This reloads the page when the "Restart Game" button is clicked
+      });
   },
 
   // Initialize images

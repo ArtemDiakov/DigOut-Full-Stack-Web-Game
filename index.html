@@ -22,9 +22,9 @@
       <div class="container">
         <a class="navbar-brand text-gold fw-bold" href="#">
           <img
-            src="images/player.png"
+            src="images/player_logo.png"
             alt="Logo"
-            class="rounded me-2 img-fluid img-thumbnail navbar-image"
+            class="rounded me-2 img-fluid navbar-image"
           />
           Dig Out!
         </a>
@@ -40,13 +40,13 @@
             <h5 class="text-gold fw-bold">Leaderboard</h5>
             <ul id="leaderboardList" class="list-group list-group-flush">
               <li class="list-group-item d-flex justify-content-between">
-                <span>Player 1</span><span class="text-gold">1234</span>
+                <span>Alen</span><span class="text-gold">1234</span>
               </li>
               <li class="list-group-item d-flex justify-content-between">
-                <span>Player 2</span><span class="text-gold">1120</span>
+                <span>Sara</span><span class="text-gold">1120</span>
               </li>
               <li class="list-group-item d-flex justify-content-between">
-                <span>Player 3</span><span class="text-gold">980</span>
+                <span>Nick</span><span class="text-gold">980</span>
               </li>
             </ul>
           </div>
@@ -55,7 +55,7 @@
         <!-- Game Canvas Section -->
         <div class="col-12 col-lg-8 col-xl-6 order-1 order-lg-2">
           <div class="bg-light rounded shadow-sm p-3 border border-gold">
-            <h5 class="text-gold fw-bold mb-3">Game Window</h5>
+            <h5 class="text-gold fw-bold mb-3">Welcome! Ready to get rich?</h5>
             <div
               id="gameArea"
               class="d-flex justify-content-center align-items-center"
@@ -80,8 +80,9 @@
               </li>
               <li class="list-group-item">Find pickaxes to dig down</li>
               <li class="list-group-item">
-                Collect bronze, silver, and gold coins for points!
+                Collect gold, emeralds, and rubies for points!
               </li>
+              <li class="list-group-item">Watch out for traps!</li>
             </ul>
           </div>
         </div>
@@ -117,6 +118,42 @@
           <div class="modal-footer">
             <button type="button" class="btn btn-success" id="startButton">
               Start Game
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Game Over -->
+    <div
+      class="modal fade"
+      id="gameOverModal"
+      tabindex="-1"
+      aria-labelledby="gameOverModalLabel"
+      aria-hidden="true"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title text-danger" id="gameOverModalLabel">
+              Game Over!
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p>Your score is: <span id="finalScore"></span>.</p>
+            <p>Your cause of death is: <span id="causeOfDeath"></span></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="restartButton">
+              Restart Game
             </button>
           </div>
         </div>

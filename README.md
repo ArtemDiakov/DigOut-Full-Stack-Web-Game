@@ -1,93 +1,127 @@
-# Assignment_DigOut_Game
+# DigOut Game
 
+DigOut is an exciting 2D game where the player controls a character to dig through the earth and collect treasures while avoiding hazards. The goal is to collect as many treasures as possible while managing limited resources.
 
+## Game Description
 
-## Getting started
+In DigOut, players navigate through various layers of earth, breaking through rocks, collecting valuable items, and avoiding traps and hazards. The deeper you go, the higher the pressure becomes, the stronger desire to save collected gem stones and the higher the risk to lose your life, by being carless. You should properly maintain resources at your disposal. Submerging into the new labyringht every time will definetely enhance the gameplay experience.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+- **Objective**: Collect treasures while avoiding hazards.
+- **Challenges**: Limited resources (like pickaxes), randomly generated levels as you progress deeper into the earth.
+- **Controls**: Use the arrow keys to move the character, or WASD, and swipe on mobile devices.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Play the game online at: [[Link to Game](https://users.aber.ac.uk/ard38/WDY2/assignment_digout_game/index.html)]
 
-## Add your files
+## Table of Contents
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+1. Installation Instructions
+2. Before You Start
+3. How to Play
+4. Running the Game
+5. Credits
+6. License
 
-```
-cd existing_repo
-git remote add origin https://gitlab.aber.ac.uk/ard38/assignment_digout_game.git
-git branch -M master
-git push -uf origin master
-```
+## Installation Instructions
 
-## Integrate with your tools
+### Prerequisites
 
-- [ ] [Set up project integrations](https://gitlab.aber.ac.uk/ard38/assignment_digout_game/-/settings/integrations)
+Before running the game, make sure you have the following software installed:
 
-## Collaborate with your team
+- [PHP](https://www.php.net/) - Required for backend logic and server-side interactions.
+- [PostgreSQL](https://www.postgresql.org/) or any other supported database - Required for storing game data (name, score, etc.).
+- A web server (e.g., [Apache](https://httpd.apache.org/)) - To serve the game files.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Setting Up the Game
 
-## Test and Deploy
+1. Clone the repository:
 
-Use the built-in continuous integration in GitLab.
+   ```bash
+   git clone git@gitlab.aber.ac.uk:ard38/assignment_digout_game.git
+   cd assignment_digout_game
+   ```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+2. Set up the database:
 
-***
+   - Make sure PostgreSQL is installed and running.
+   - Create a database and tables:
 
-# Editing this README
+   ```sql
+   CREATE TABLE leaderboard (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    score INT NOT NULL
+   );
+   ```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+   - Create the necessary table(s) (as defined in `userScore.sql`):
 
-## Suggestions for a good README
+   ```bash
+   psql -U yourusername -d assignment_digout_game -f userScore.sql
+   ```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+3. Configure the database connection:
 
-## Name
-Choose a self-explaining name for your project.
+   - Update the `submit_score.php` and `fetch_leaderboard.php` (or your config.php) with your PostgreSQL database connection details (host, user, password, (port)).
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+4. Deploy the game files to your web server (Apache):
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+   - Make sure Apache is configured to serve static files (HTML, CSS, JS) and execute PHP scripts.
+   - Place the game files in the appropriate directory on your server (e.g., `/var/www/html/assignment_digout_game/` for Apache).
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+5. Ensure your PHP configuration is correct for database connections and file permissions.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### Hardware Min Requirements
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- **Processor**: Any modern CPU (e.g., 1.0 GHz or higher).
+- **Memory**: 2 GB of RAM (for local or small-scale setups).
+- **Storage**: 100 MB or more of free disk space for game files and database.
+- **Network**: A stable internet connection (necessary only if deploying for online play).
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+- **Note**: A faster processor will help with faster response times and smoother gameplay, particularly for larger or more complex game states. More memory might be required if the game scales to a larger number of users or has more complex backend logic. The actual storage requirement may vary based on how much user data, game progress, and logs are stored in the database. A good network connection will also help with fast loading times and smooth gameplay.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Before You Start
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+1. Make sure to set up the database and ensure your connection is working.
+2. Check the configuration files (`config.php`) for correct server and database settings.
+3. Ensure all necessary dependencies are installed (PHP, PostgreSQL, Apache).
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## How to Play
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- **Objective**: Navigate through the earth to collect treasures and avoid traps.
+- **Controls**:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+  - **Arrow keys**: Move the character.
+  - **WASD**: Move the character.
+  - **Swipes(phone)**: Move the character on small devices.
+
+- **Tips**:
+  - Keep an eye on your pickaxes counter; running out of pickaxes will end the game.
+  - Choose whether to continue your digging path or risk it and collect some gems.
+  - Collect as many treasures as possible to increase your score avoid falling into traps.
+
+## Running the Game
+
+### Frontend (Web Interface)
+
+1. The game is accessible via the web browser. Open the `index.html` file in your browser or deploy it to your server.
+2. Navigate to `http://localhost:8080` to start playing the game.
+
+### Backend (JS)
+
+1. The backend logic (e.g., for score tracking, pickaxe counter) is handled via JS scripts.
+
+### Backend (PHP)
+
+1. Data (like name and score) is sent to and retrieved from the server using PHP.
+2. Ensure that your Apache server is configured to process PHP files correctly.
+
+## Credits
+
+- **Code**: The game logic was written by [Artem Diakov].
+- **Images**: Game assets were sourced from [Kenney.nl](https://kenney.nl), and are available under a [CC0 license](https://creativecommons.org/publicdomain/zero/1.0/).
+- **Library**: The webpage uses [Bootstrap v5.2.3](https://getbootstrap.com/docs/5.2/getting-started/introduction/) for handling the layout and responsive design.
+- **Ideas**: Game mechanics were inspired by the mobile game [Dig Out!](https://play.google.com/store/apps/details?id=com.venomob.digout).
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project is licensed under the MIT License - see the [LICENSE.md](LICENSE) file for details.

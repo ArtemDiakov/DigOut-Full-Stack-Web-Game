@@ -3,52 +3,46 @@ header('Content-Type: application/json');
 
 // Database connection details
 $host = 'db.dcs.aber.ac.uk';
-$db = 'cs25320_24_25_ard38';
+$db = 'cs27020_24_25_ard38';
 $user = 'ard38';
-$pass = 'Atoc05flash007';  // Replace with your actual password 
-$port = 5432;  // Default PostgreSQL port (change if needed)
+$pass = '********';  // Replace with your actual password 
+$port = 5432;
 
-// Try to establish a connection
+// Establish a connection
 $conn = pg_connect("host=$host port=$port dbname=$db user=$user password=$pass");
 
 if (!$conn) {
-    // Return JSON response with error message if connection fails
     echo json_encode([
         'success' => false,
-        'message' => 'Error: Unable to connect to the database.'
+        'message' => 'Unable to connect to the database.'
     ]);
-    exit; // Stop further execution
+    exit;
 }
 
-// Query to fetch leaderboard data
+// Fetch leaderboard data
 $query = "SELECT username, score FROM leaderboard ORDER BY score DESC LIMIT 10";
 $res = pg_query($conn, $query);
 
 if (!$res) {
-    // Capture and log the error message from PostgreSQL
-    $error = pg_last_error($conn);
     echo json_encode([
         'success' => false,
-        'message' => "Error: Unable to fetch leaderboard data. PostgreSQL error: $error"
+        'message' => 'Error fetching leaderboard data.'
     ]);
-    exit; // Stop further execution
+    exit;
 }
 
-// If the query is successful, fetch the leaderboard data
+// Fetch and structure the leaderboard data
 $leaderboard = [];
-while ($a = pg_fetch_array($res)) {
-    $leaderboard[] = [
-        'username' => $a["username"],
-        'score' => $a["score"]
-    ];
+while ($row = pg_fetch_assoc($res)) {
+    $leaderboard[] = $row; // pg_fetch_assoc provides key-value pairs directly
 }
 
-// Return the leaderboard data as a JSON response
+// Return the leaderboard data
 echo json_encode([
     'success' => true,
     'data' => $leaderboard
 ]);
 
-// Close the connection
 pg_close($conn);
 ?>
+
